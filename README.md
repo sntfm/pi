@@ -1,5 +1,4 @@
 #### General
-- ❌ [immich](https://github.com/immich-app/immich) - photo
 - ❌ [vaultwarden](https://github.com/dani-garcia/vaultwarden) - bitwarden server
 - ❌ [Plane](https://developers.plane.so/self-hosting/overview#deployment-methods) - project management
 - ❌ [any-sunc-bundle](https://github.com/grishy/any-sync-bundle) - anytype community 
@@ -9,7 +8,7 @@
 - ❌ [mooonlight-qt](https://github.com/moonlight-stream/moonlight-qt) + [moonlight-ios](https://github.com/moonlight-stream/moonlight-ios) - game streaming, client
 - ❌ [forgejo](https://forgejo.org/releases/) - git repos
 
-#### Arr Stack
+#### Media
 - ❌ [lidarr](https://github.com/Lidarr/Lidarr) - music
 - ❌ [radarr](https://github.com/Radarr/Radarr) - movies
 - ❌ [sonarr](https://github.com/Sonarr/Sonarr) - tv shows
@@ -18,6 +17,7 @@
 - ❌ [prowlarr](https://github.com/Prowlarr/Prowlarr) - indexer
 - ❌ [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) - cloudflare bypass for prowlarr
 - ❌ [maintainerr](https://github.com/maintainerr/maintainerr) - library janitor
+- ❌ [immich](https://github.com/immich-app/immich) - photo
 
 #### Network & DNS
 - ✅ [pi-hole](https://pi-hole.net/) - ad blocker, dns filtering

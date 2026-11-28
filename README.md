@@ -7,6 +7,7 @@
 - ✅ [linkwarden](https://github.com/linkwarden/linkwarden) + [floccus](https://floccus.org/) - bookmarks, sync firefox tabs with linkwarden
 - ❌ [Sunshine](https://github.com/SunshineStream/Sunshine) - game streaming, host
 - ❌ [mooonlight-qt](https://github.com/moonlight-stream/moonlight-qt) + [moonlight-ios](https://github.com/moonlight-stream/moonlight-ios) - game streaming, client
+- ❌ [forgejo](https://forgejo.org/releases/) - git repos
 
 #### Arr Stack
 - ❌ [lidarr](https://github.com/Lidarr/Lidarr) - music

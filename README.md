@@ -9,6 +9,7 @@
 - ❌ [forgejo](https://forgejo.org/releases/) - git repos
 - :construction: [FreshRSS](https://github.com/FreshRSS/FreshRSS#installation) - rss aggregator
 - :construction: [obsidian-livesync](https://github.com/vrtmrz/obsidian-livesync) - obsidian sync community
+- ❌ [yarr](https://github.com/nkanaev/yarr) - tiny rss agreggator
 
 #### Media
 - ❌ [lidarr](https://github.com/Lidarr/Lidarr) - music

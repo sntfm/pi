@@ -7,6 +7,8 @@
 - ❌ [Sunshine](https://github.com/SunshineStream/Sunshine) - game streaming, host
 - ❌ [mooonlight-qt](https://github.com/moonlight-stream/moonlight-qt) + [moonlight-ios](https://github.com/moonlight-stream/moonlight-ios) - game streaming, client
 - ❌ [forgejo](https://forgejo.org/releases/) - git repos
+- [FreshRSS](https://github.com/FreshRSS/FreshRSS#installation) - rss aggregator
+- [obsidian-livesync](https://github.com/vrtmrz/obsidian-livesync) - obsidian sync community
 
 #### Media
 - ❌ [lidarr](https://github.com/Lidarr/Lidarr) - music

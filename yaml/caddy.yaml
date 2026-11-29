@@ -1,0 +1,11 @@
+services:
+  caddy:
+    container_name: caddy
+    image: docker.io/library/caddy:2-alpine
+    # host network so Caddy can reach services bound to 127.0.0.1 (linkwarden, pihole's published port)
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:Z,ro
+      - ./data:/data:Z
+      - ./config:/config:Z

@@ -1,0 +1,15 @@
+# LAN-only reverse proxy. Hostnames must resolve to the Pi:
+# add them in Pi-hole -> Settings -> Local DNS Records (pihole.lan, links.lan -> <pi ip>).
+{
+	# plain HTTP on the LAN; .lan names can't get public certificates
+	auto_https off
+}
+
+http://pihole.lan {
+	redir / /admin/
+	reverse_proxy 127.0.0.1:8080
+}
+
+http://links.lan {
+	reverse_proxy 127.0.0.1:3000
+}

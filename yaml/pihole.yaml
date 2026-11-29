@@ -8,8 +8,8 @@ services:
       # DNS Ports
       - "53:53/tcp"
       - "53:53/udp"
-      # Default HTTP Port
-      - "80:80/tcp"
+      # Web UI on 8080; host port 80 is taken by caddy (http://pihole.lan)
+      - "8080:80/tcp"
       # Default HTTPs Port. FTL will generate a self-signed certificate
       - "8443:443/tcp"
       # Uncomment the line below if you are using Pi-hole as your DHCP server

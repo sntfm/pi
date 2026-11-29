@@ -51,3 +51,14 @@ podman-compose -f linkwarden.yaml up -d
 
 echo "Linkwarden is starting at http://$(hostname -I | awk '{print $1}'):3000"
 echo "Logs: cd $DIR && sudo podman-compose -f linkwarden.yaml logs -f"
+
+# caddy (reverse proxy on :80, ports <1024 allowed by 99-podman-ports.conf above)
+CADDY_DIR=$HOME/caddy
+mkdir -p "$CADDY_DIR"
+cp "$SRC/yaml/caddy.yaml" "$SRC/yaml/Caddyfile" "$CADDY_DIR/"
+cd "$CADDY_DIR"
+podman-compose -f caddy.yaml up -d
+podman exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+echo "Caddy is proxying http://pihole.lan and http://links.lan"
+echo "Add both as Local DNS Records in Pi-hole pointing to $(hostname -I | awk '{print $1}')"

@@ -2,3 +2,5 @@ alias pps='podman ps -a --format "table {{.Names}}\t{{.Status}}\t{{.CreatedHuman
 source ~/.bashrc
 
 hostname -I
+
+ cat ~/AppData/caddy/Caddyfile

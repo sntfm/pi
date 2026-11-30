@@ -10,7 +10,8 @@
 - ✅ [FreshRSS](https://github.com/FreshRSS/FreshRSS#installation) - rss aggregator
 - :construction: [obsidian-livesync](https://github.com/vrtmrz/obsidian-livesync) - obsidian sync community
 - ❌ [yarr](https://github.com/nkanaev/yarr) - tiny rss agreggator
-- ❌ [rss-bridge](https://github.com/RSS-Bridge/rss-bridge) / [RSSHub](https://github.com/DIYgod/RSSHub) - convert media source to rss 
+- ❌ [rss-bridge](https://github.com/RSS-Bridge/rss-bridge) / [RSSHub](https://github.com/DIYgod/RSSHub) - convert media source to rss
+- ❌ [Homepage](https://gethomepage.dev/)
 
 #### Media
 - ❌ [lidarr](https://github.com/Lidarr/Lidarr) - music

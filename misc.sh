@@ -3,4 +3,4 @@ source ~/.bashrc
 
 hostname -I
 
- cat ~/AppData/caddy/Caddyfile
+cat ~/AppData/caddy/Caddyfile

@@ -22,6 +22,7 @@
 - ❌ [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) - cloudflare bypass for prowlarr
 - ❌ [maintainerr](https://github.com/maintainerr/maintainerr) - library janitor
 - ❌ [immich](https://github.com/immich-app/immich) - photo
+- :construction: [Plex Media Server](https://www.plex.tv/media-server-downloads/?cat=other&plat=docker)
 
 #### Network & DNS
 - ✅ [pi-hole](https://pi-hole.net/) - ad blocker, dns filtering

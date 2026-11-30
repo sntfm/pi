@@ -25,7 +25,7 @@
 
 #### Network & DNS
 - ✅ [pi-hole](https://pi-hole.net/) - ad blocker, dns filtering
-- :construction: [caddy](https://github.com/caddyserver/caddy) - web server, reverse proxy
+- ✅ [caddy](https://github.com/caddyserver/caddy) - web server, reverse proxy
 - ❌ [pangolin](https://github.com/fosrl/pangolin) - expose services to the web
 - ❌ [headscale](https://github.com/juanfont/headscale) - tailscale server
 - ❌ [NetBird](https://github.com/netbirdio/netbird) - tailscale alternative

@@ -44,8 +44,10 @@ sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
 
 # log in only if not already connected; 'tailscale up' errors on re-runs with changed flags
 tailscale status >/dev/null 2>&1 || sudo tailscale up
-# 'set' is idempotent, safe on every run
-sudo tailscale set --ssh --advertise-exit-node
+# 'set' is idempotent, safe on every run.
+# accept-dns=false: the Pi keeps the router's DNS instead of tailnet DNS (pi-hole on itself),
+# so pulls/apt/linkwarden still resolve while pi-hole is down or restarting.
+sudo tailscale set --ssh --advertise-exit-node --accept-dns=false
 
 TS_NAME=$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(".")')
 TS_IP=$(tailscale ip -4)

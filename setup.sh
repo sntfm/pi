@@ -29,8 +29,10 @@ sudo loginctl enable-linger "$USER"
 # start containers with a restart policy again on boot
 systemctl --user enable --now podman-restart.service
 
-# allow rootless podman to bind dns (53) for pi-hole
-echo 'net.ipv4.ip_unprivileged_port_start=53' | sudo tee /etc/sysctl.d/99-podman-ports.conf
+# allow rootless podman to bind dns (53) for pi-hole, and to bind the tailscale/LAN IP
+# at boot before the interface has it (pi-hole may start before tailscaled)
+printf 'net.ipv4.ip_unprivileged_port_start=53\nnet.ipv4.ip_nonlocal_bind=1\n' |
+  sudo tee /etc/sysctl.d/99-podman-ports.conf
 sudo sysctl --system
 
 # tailscale
@@ -46,6 +48,8 @@ tailscale status >/dev/null 2>&1 || sudo tailscale up
 sudo tailscale set --ssh --advertise-exit-node
 
 TS_NAME=$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(".")')
+TS_IP=$(tailscale ip -4)
+LAN_IP=$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1)}')
 
 # tailscale serve terminates HTTPS on the MagicDNS name and forwards to caddy (localhost only).
 # Allowed HTTPS ports: 443, 8443, 10000.
@@ -58,12 +62,14 @@ mkdir -p "$APPDATA"
 # shared network: caddy + every app's web container; DBs stay on per-app networks
 podman network exists proxy || podman network create proxy
 
-# pi-hole: create .env with a random web UI password on first run only
+# pi-hole .env: random web UI password on first run only; IPs refreshed every run
+PIHOLE_ENV=$APPDATA/pihole/.env
 mkdir -p "$APPDATA/pihole"
-if [[ ! -f $APPDATA/pihole/.env ]]; then
-  echo "FTLCONF_webserver_api_password=$(openssl rand -hex 16)" > "$APPDATA/pihole/.env"
-  chmod 600 "$APPDATA/pihole/.env"
-fi
+touch "$PIHOLE_ENV" && chmod 600 "$PIHOLE_ENV"
+grep -q '^FTLCONF_webserver_api_password=' "$PIHOLE_ENV" ||
+  echo "FTLCONF_webserver_api_password=$(openssl rand -hex 16)" >> "$PIHOLE_ENV"
+sed -i '/^\(LAN_IP\|TS_IP\)=/d' "$PIHOLE_ENV"
+printf 'LAN_IP=%s\nTS_IP=%s\n' "$LAN_IP" "$TS_IP" >> "$PIHOLE_ENV"
 deploy pihole
 
 # linkwarden: create .env with random secrets on first run only
@@ -86,5 +92,6 @@ echo
 echo "App data:   $APPDATA/<app>"
 echo "Linkwarden: https://$TS_NAME"
 echo "Pi-hole:    https://$TS_NAME:8443/admin"
-echo "            password: $(cut -d= -f2- "$APPDATA/pihole/.env")"
+echo "            password: $(sed -n 's/^FTLCONF_webserver_api_password=//p' "$PIHOLE_ENV")"
+echo "DNS:        $LAN_IP (LAN), $TS_IP (tailnet)"
 echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

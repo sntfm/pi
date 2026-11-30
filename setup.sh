@@ -43,7 +43,12 @@ sudo tailscale serve --bg 3000
 
 mkdir -p "$APPDATA"
 
-# pi-hole
+# pi-hole: create .env with a random web UI password on first run only
+mkdir -p "$APPDATA/pihole"
+if [[ ! -f $APPDATA/pihole/.env ]]; then
+  echo "FTLCONF_webserver_api_password=$(openssl rand -hex 16)" > "$APPDATA/pihole/.env"
+  chmod 600 "$APPDATA/pihole/.env"
+fi
 deploy pihole
 
 # linkwarden: create .env with random secrets on first run only
@@ -66,6 +71,7 @@ podman exec caddy caddy reload --config /etc/caddy/Caddyfile
 echo
 echo "App data:   $APPDATA/<app>"
 echo "Pi-hole:    http://$IP:8080/admin   (http://pihole.lan)"
+echo "            password: $(cut -d= -f2- "$APPDATA/pihole/.env")"
 echo "Linkwarden: http://$IP:3000         (http://links.lan)"
 echo "Add pihole.lan and links.lan as Local DNS Records in Pi-hole pointing to $IP"
 echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

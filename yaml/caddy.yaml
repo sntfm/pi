@@ -1,11 +1,22 @@
+# Single entry point. Apps have no published ports; Caddy reaches them by
+# container name on the shared "proxy" network (created by setup.sh).
+# Ports are bound to localhost only: tailscale serve terminates HTTPS on the
+# MagicDNS name and forwards here (see setup.sh).
 services:
   caddy:
     container_name: caddy
     image: docker.io/library/caddy:2-alpine
-    # host network so Caddy can reach services bound to 127.0.0.1 (linkwarden, pihole's published port)
-    network_mode: host
     restart: unless-stopped
+    networks:
+      - proxy
+    ports:
+      - "127.0.0.1:8001:8001"   # linkwarden
+      - "127.0.0.1:8002:8002"   # pihole
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:Z,ro
       - ./data:/data:Z
       - ./config:/config:Z
+
+networks:
+  proxy:
+    external: true

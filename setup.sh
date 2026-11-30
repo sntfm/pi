@@ -4,21 +4,24 @@ set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 APPDATA=$HOME/AppData
-IP=$(hostname -I | awk '{print $1}')
 
-# deploy <app> [extra files...]: copy yaml/<app>.yaml (+ extras) to ~/AppData/<app> and start it.
+# deploy <app> [extra files...]: copy yaml/<app>.yaml (+ extras) to ~/AppData/<app> and (re)create it.
 # Relative volume paths in the yaml (./data etc.) therefore land in ~/AppData/<app>/.
+# Pull first, then down/up so network and port changes always apply.
 deploy() {
   local app=$1; shift
   local dir=$APPDATA/$app
   mkdir -p "$dir"
   cp "$SRC/yaml/$app.yaml" "$dir/"
   for f in "$@"; do cp "$SRC/yaml/$f" "$dir/"; done
-  (cd "$dir" && podman-compose -f "$app.yaml" pull && podman-compose -f "$app.yaml" up -d)
+  (cd "$dir" &&
+    podman-compose -f "$app.yaml" pull &&
+    podman-compose -f "$app.yaml" down &&
+    podman-compose -f "$app.yaml" up -d)
 }
 
 sudo apt-get update
-sudo apt-get install -y curl nano tmux openssl git podman podman-compose netavark aardvark-dns
+sudo apt-get install -y curl nano tmux openssl git jq podman podman-compose netavark aardvark-dns
 
 # keep your containers running after you log out
 sudo loginctl enable-linger "$USER"
@@ -26,7 +29,7 @@ sudo loginctl enable-linger "$USER"
 # start containers with a restart policy again on boot
 systemctl --user enable --now podman-restart.service
 
-# allow rootless podman to bind dns (53) and http (80/443)
+# allow rootless podman to bind dns (53) for pi-hole
 echo 'net.ipv4.ip_unprivileged_port_start=53' | sudo tee /etc/sysctl.d/99-podman-ports.conf
 sudo sysctl --system
 
@@ -42,9 +45,18 @@ tailscale status >/dev/null 2>&1 || sudo tailscale up
 # 'set' is idempotent, safe on every run
 sudo tailscale set --ssh --advertise-exit-node
 
-sudo tailscale serve --bg 3000
+TS_NAME=$(tailscale status --json | jq -r '.Self.DNSName | rtrimstr(".")')
+
+# tailscale serve terminates HTTPS on the MagicDNS name and forwards to caddy (localhost only).
+# Allowed HTTPS ports: 443, 8443, 10000.
+sudo tailscale serve reset
+sudo tailscale serve --bg --https=443  http://127.0.0.1:8001   # linkwarden
+sudo tailscale serve --bg --https=8443 http://127.0.0.1:8002   # pihole
 
 mkdir -p "$APPDATA"
+
+# shared network: caddy + every app's web container; DBs stay on per-app networks
+podman network exists proxy || podman network create proxy
 
 # pi-hole: create .env with a random web UI password on first run only
 mkdir -p "$APPDATA/pihole"
@@ -58,7 +70,7 @@ deploy pihole
 mkdir -p "$APPDATA/linkwarden"
 if [[ ! -f $APPDATA/linkwarden/.env ]]; then
   cat > "$APPDATA/linkwarden/.env" <<EOF
-NEXTAUTH_URL=http://$IP:3000/api/v1/auth
+NEXTAUTH_URL=https://$TS_NAME/api/v1/auth
 NEXTAUTH_SECRET=$(openssl rand -hex 32)
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 MEILI_MASTER_KEY=$(openssl rand -hex 32)
@@ -67,14 +79,12 @@ EOF
 fi
 deploy linkwarden
 
-# caddy: reload so a changed Caddyfile is picked up on re-runs
+# caddy last, once the apps it proxies exist
 deploy caddy Caddyfile
-podman exec caddy caddy reload --config /etc/caddy/Caddyfile
 
 echo
 echo "App data:   $APPDATA/<app>"
-echo "Pi-hole:    http://$IP:8080/admin   (http://pihole.lan)"
+echo "Linkwarden: https://$TS_NAME"
+echo "Pi-hole:    https://$TS_NAME:8443/admin"
 echo "            password: $(cut -d= -f2- "$APPDATA/pihole/.env")"
-echo "Linkwarden: http://$IP:3000         (http://links.lan)"
-echo "Add pihole.lan and links.lan as Local DNS Records in Pi-hole pointing to $IP"
 echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

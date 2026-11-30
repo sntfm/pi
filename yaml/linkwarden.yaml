@@ -1,33 +1,47 @@
+# linkwarden joins "proxy" (reachable by caddy); postgres and meilisearch
+# live only on the internal backend network.
 services:
   postgres:
+    container_name: linkwarden-postgres
     image: docker.io/library/postgres:16-alpine
     env_file: .env
-    network_mode: host
-    command: postgres -c listen_addresses=127.0.0.1
     restart: always
+    networks:
+      - backend
     volumes:
       - ./pgdata:/var/lib/postgresql/data:Z
 
   meilisearch:
+    container_name: linkwarden-meilisearch
     image: docker.io/getmeili/meilisearch:v1.13.3
     env_file: .env
-    network_mode: host
     environment:
-      - MEILI_HTTP_ADDR=127.0.0.1:7700
+      - MEILI_HTTP_ADDR=0.0.0.0:7700
     restart: always
+    networks:
+      - backend
     volumes:
       - ./meili_data:/meili_data:Z
 
   linkwarden:
+    container_name: linkwarden
     image: ghcr.io/linkwarden/linkwarden:latest
     env_file: .env
-    network_mode: host
     environment:
-      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@127.0.0.1:5432/postgres
-      - MEILI_HOST=http://127.0.0.1:7700
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD}@linkwarden-postgres:5432/postgres
+      - MEILI_HOST=http://linkwarden-meilisearch:7700
     restart: always
+    networks:
+      - backend
+      - proxy
     volumes:
       - ./data:/data/data:Z
     depends_on:
       - postgres
       - meilisearch
+
+networks:
+  backend:
+    internal: true   # no internet access, not reachable from caddy
+  proxy:
+    external: true

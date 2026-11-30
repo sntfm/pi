@@ -1,5 +1,5 @@
 # linkwarden joins "proxy" (reachable by caddy); postgres and meilisearch
-# live only on the internal backend network.
+# live only on the backend network.
 services:
   postgres:
     container_name: linkwarden-postgres
@@ -41,7 +41,8 @@ services:
       - meilisearch
 
 networks:
+  # not reachable from caddy (caddy isn't on it). Not 'internal: true':
+  # rootless podman/netavark doesn't resolve container names on internal networks.
   backend:
-    internal: true   # no internet access, not reachable from caddy
   proxy:
     external: true

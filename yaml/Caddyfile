@@ -1,7 +1,7 @@
-# One port per app. tailscale serve maps HTTPS ports on the MagicDNS name to these:
-#   https://<pi>.<tailnet>.ts.net        -> :8001 linkwarden
-#   https://<pi>.<tailnet>.ts.net:8443   -> :8002 pihole
-#   (tailscale allows 443, 8443, 10000 for HTTPS)
+# One port per app; tailscale serve exposes the same port with HTTPS on the MagicDNS name:
+#   https://<pi>.<tailnet>.ts.net:8001 -> :8001 linkwarden
+#   https://<pi>.<tailnet>.ts.net:8002 -> :8002 pihole
+# New app: add a block here, the port in caddy.yaml, and in the setup.sh serve loop.
 {
 	# TLS is done by tailscale serve
 	auto_https off

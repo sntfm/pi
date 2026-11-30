@@ -52,10 +52,11 @@ TS_IP=$(tailscale ip -4)
 LAN_IP=$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src") print $(i + 1)}')
 
 # tailscale serve terminates HTTPS on the MagicDNS name and forwards to caddy (localhost only).
-# Allowed HTTPS ports: 443, 8443, 10000.
+# Same port outside and inside: https://<name>:800N -> caddy :800N. Add new apps here and in the Caddyfile.
 sudo tailscale serve reset
-sudo tailscale serve --bg --https=443  http://127.0.0.1:8001   # linkwarden
-sudo tailscale serve --bg --https=8443 http://127.0.0.1:8002   # pihole
+for port in 8001 8002; do
+  sudo tailscale serve --bg --https=$port http://127.0.0.1:$port
+done
 
 mkdir -p "$APPDATA"
 
@@ -76,7 +77,7 @@ deploy pihole
 mkdir -p "$APPDATA/linkwarden"
 if [[ ! -f $APPDATA/linkwarden/.env ]]; then
   cat > "$APPDATA/linkwarden/.env" <<EOF
-NEXTAUTH_URL=https://$TS_NAME/api/v1/auth
+NEXTAUTH_URL=https://$TS_NAME:8001/api/v1/auth
 NEXTAUTH_SECRET=$(openssl rand -hex 32)
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 MEILI_MASTER_KEY=$(openssl rand -hex 32)
@@ -90,8 +91,8 @@ deploy caddy Caddyfile
 
 echo
 echo "App data:   $APPDATA/<app>"
-echo "Linkwarden: https://$TS_NAME"
-echo "Pi-hole:    https://$TS_NAME:8443/admin"
+echo "Linkwarden: https://$TS_NAME:8001"
+echo "Pi-hole:    https://$TS_NAME:8002/admin"
 echo "            password: $(sed -n 's/^FTLCONF_webserver_api_password=//p' "$PIHOLE_ENV")"
 echo "DNS:        $LAN_IP (LAN), $TS_IP (tailnet)"
 echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

@@ -1,14 +1,34 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+
+SRC="$(cd "$(dirname "$0")" && pwd)"
+APPDATA=$HOME/AppData
+IP=$(hostname -I | awk '{print $1}')
+
+# deploy <app> [extra files...]: copy yaml/<app>.yaml (+ extras) to ~/AppData/<app> and start it.
+# Relative volume paths in the yaml (./data etc.) therefore land in ~/AppData/<app>/.
+deploy() {
+  local app=$1; shift
+  local dir=$APPDATA/$app
+  mkdir -p "$dir"
+  cp "$SRC/yaml/$app.yaml" "$dir/"
+  for f in "$@"; do cp "$SRC/yaml/$f" "$dir/"; done
+  (cd "$dir" && podman-compose -f "$app.yaml" pull && podman-compose -f "$app.yaml" up -d)
+}
+
 sudo apt-get update
-sudo apt-get install -y curl nano tmux podman podman-compose netavark aardvark-dns
+sudo apt-get install -y curl nano tmux openssl git podman podman-compose netavark aardvark-dns
 
 # keep your containers running after you log out
-sudo loginctl enable-linger $USER
+sudo loginctl enable-linger "$USER"
 
 # start containers with a restart policy again on boot
 systemctl --user enable --now podman-restart.service
+
+# allow rootless podman to bind dns (53) and http (80/443)
+echo 'net.ipv4.ip_unprivileged_port_start=53' | sudo tee /etc/sysctl.d/99-podman-ports.conf
+sudo sysctl --system
 
 # tailscale
 curl -fsSL https://tailscale.com/install.sh | sh
@@ -21,44 +41,31 @@ sudo tailscale set --advertise-exit-node
 
 sudo tailscale serve --bg 3000
 
+mkdir -p "$APPDATA"
+
 # pi-hole
-echo 'net.ipv4.ip_unprivileged_port_start=53' | sudo tee /etc/sysctl.d/99-podman-ports.conf
-sudo sysctl --system
-podman compose -f ./yaml/pihole.yaml up -d
+deploy pihole
 
-# linkwarden
-DIR=$HOME/linkwarden
-SRC="$(cd "$(dirname "$0")" && pwd)"
-
-mkdir -p "$DIR"
-cp "$SRC/yaml/linkwarden.yaml" "$DIR/"
-cd "$DIR"
-
-# Create .env with random secrets on first run only
-if [[ ! -f .env ]]; then
-  IP=$(hostname -I | awk '{print $1}')
-  cat > .env <<EOF
+# linkwarden: create .env with random secrets on first run only
+mkdir -p "$APPDATA/linkwarden"
+if [[ ! -f $APPDATA/linkwarden/.env ]]; then
+  cat > "$APPDATA/linkwarden/.env" <<EOF
 NEXTAUTH_URL=http://$IP:3000/api/v1/auth
 NEXTAUTH_SECRET=$(openssl rand -hex 32)
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 MEILI_MASTER_KEY=$(openssl rand -hex 32)
 EOF
-  chmod 600 .env
+  chmod 600 "$APPDATA/linkwarden/.env"
 fi
+deploy linkwarden
 
-podman-compose -f linkwarden.yaml pull
-podman-compose -f linkwarden.yaml up -d
-
-echo "Linkwarden is starting at http://$(hostname -I | awk '{print $1}'):3000"
-echo "Logs: cd $DIR && sudo podman-compose -f linkwarden.yaml logs -f"
-
-# caddy (reverse proxy on :80, ports <1024 allowed by 99-podman-ports.conf above)
-CADDY_DIR=$HOME/caddy
-mkdir -p "$CADDY_DIR"
-cp "$SRC/yaml/caddy.yaml" "$SRC/yaml/Caddyfile" "$CADDY_DIR/"
-cd "$CADDY_DIR"
-podman-compose -f caddy.yaml up -d
+# caddy: reload so a changed Caddyfile is picked up on re-runs
+deploy caddy Caddyfile
 podman exec caddy caddy reload --config /etc/caddy/Caddyfile
 
-echo "Caddy is proxying http://pihole.lan and http://links.lan"
-echo "Add both as Local DNS Records in Pi-hole pointing to $(hostname -I | awk '{print $1}')"
+echo
+echo "App data:   $APPDATA/<app>"
+echo "Pi-hole:    http://$IP:8080/admin   (http://pihole.lan)"
+echo "Linkwarden: http://$IP:3000         (http://links.lan)"
+echo "Add pihole.lan and links.lan as Local DNS Records in Pi-hole pointing to $IP"
+echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

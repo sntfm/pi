@@ -31,13 +31,16 @@ echo 'net.ipv4.ip_unprivileged_port_start=53' | sudo tee /etc/sysctl.d/99-podman
 sudo sysctl --system
 
 # tailscale
-curl -fsSL https://tailscale.com/install.sh | sh
-sudo tailscale up --ssh
+command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh
 
 echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/99-tailscale.conf
 echo 'net.ipv6.conf.all.forwarding = 1' | sudo tee -a /etc/sysctl.d/99-tailscale.conf
 sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
-sudo tailscale set --advertise-exit-node
+
+# log in only if not already connected; 'tailscale up' errors on re-runs with changed flags
+tailscale status >/dev/null 2>&1 || sudo tailscale up
+# 'set' is idempotent, safe on every run
+sudo tailscale set --ssh --advertise-exit-node
 
 sudo tailscale serve --bg 3000
 

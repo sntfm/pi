@@ -12,6 +12,7 @@ services:
     ports:
       - "127.0.0.1:8001:8001"   # linkwarden
       - "127.0.0.1:8002:8002"   # pihole
+      - "127.0.0.1:8003:8003"   # freshrss
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:Z,ro
       - ./data:/data:Z

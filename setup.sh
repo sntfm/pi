@@ -56,7 +56,7 @@ LAN_IP=$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src
 # tailscale serve terminates HTTPS on the MagicDNS name and forwards to caddy (localhost only).
 # Same port outside and inside: https://<name>:800N -> caddy :800N. Add new apps here and in the Caddyfile.
 sudo tailscale serve reset
-for port in 8001 8002; do
+for port in 8001 8002 8003; do
   sudo tailscale serve --bg --https=$port http://127.0.0.1:$port
 done
 
@@ -88,6 +88,19 @@ EOF
 fi
 deploy linkwarden
 
+# freshrss: create .env with base URL and random admin passwords on first run only
+FRESHRSS_ENV=$APPDATA/freshrss/.env
+mkdir -p "$APPDATA/freshrss"
+if [[ ! -f $FRESHRSS_ENV ]]; then
+  cat > "$FRESHRSS_ENV" <<EOF
+BASE_URL=https://$TS_NAME:8003
+ADMIN_PASSWORD=$(openssl rand -hex 16)
+ADMIN_API_PASSWORD=$(openssl rand -hex 16)
+EOF
+  chmod 600 "$FRESHRSS_ENV"
+fi
+deploy freshrss
+
 # caddy last, once the apps it proxies exist
 deploy caddy Caddyfile
 
@@ -96,5 +109,8 @@ echo "App data:   $APPDATA/<app>"
 echo "Linkwarden: https://$TS_NAME:8001"
 echo "Pi-hole:    https://$TS_NAME:8002/admin"
 echo "            password: $(sed -n 's/^FTLCONF_webserver_api_password=//p' "$PIHOLE_ENV")"
-echo "DNS:        $LAN_IP (LAN), $TS_IP (tailnet)"
+echo "FreshRSS:   https://$TS_NAME:8003  (user: admin)"
+echo "            password: $(sed -n 's/^ADMIN_PASSWORD=//p' "$FRESHRSS_ENV")"
+echo "            API password: $(sed -n 's/^ADMIN_API_PASSWORD=//p' "$FRESHRSS_ENV")"
+echo "DNS:       $LAN_IP (LAN), $TS_IP (tailnet)"
 echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

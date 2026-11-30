@@ -1,6 +1,7 @@
 # One port per app; tailscale serve exposes the same port with HTTPS on the MagicDNS name:
 #   https://<pi>.<tailnet>.ts.net:8001 -> :8001 linkwarden
 #   https://<pi>.<tailnet>.ts.net:8002 -> :8002 pihole
+#   https://<pi>.<tailnet>.ts.net:8003 -> :8003 freshrss
 # New app: add a block here, the port in caddy.yaml, and in the setup.sh serve loop.
 {
 	# TLS is done by tailscale serve
@@ -14,4 +15,8 @@
 :8002 {
 	redir / /admin/
 	reverse_proxy pihole:80
+}
+
+:8003 {
+	reverse_proxy freshrss:80
 }

@@ -14,7 +14,7 @@
 - ❌ [garage](https://git.deuxfleurs.fr/Deuxfleurs/garage) / [seaweedfs](https://github.com/seaweedfs/seaweedfs) - object storage (s3)
 
 #### Media
-- ❌ [lidarr](https://github.com/Lidarr/Lidarr) / [Navidrome](https://github.com/navidrome/navidrome) - music
+- ❌ [lidarr](https://github.com/Lidarr/Lidarr) / [navidrome](https://github.com/navidrome/navidrome) - music
 - ❌ [radarr](https://github.com/Radarr/Radarr) - movies
 - ❌ [sonarr](https://github.com/Sonarr/Sonarr) - tv shows
 - ❌ [bazarr](https://github.com/morpheus65535/bazarr) - subtitles

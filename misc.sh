@@ -4,3 +4,5 @@ source ~/.bashrc
 hostname -I
 
 cat ~/AppData/caddy/Caddyfile
+
+ssh sntfm@piska.tail3cf5b4.ts.net

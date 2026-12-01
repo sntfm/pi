@@ -5,7 +5,7 @@
 - ❌ [any-sync](https://github.com/anyproto/any-sync-dockercompose) - anytype official
 - ✅ [linkwarden](https://github.com/linkwarden/linkwarden) + [floccus](https://floccus.org/) - bookmarks, sync firefox tabs with linkwarden
 - ❌ [Sunshine](https://github.com/SunshineStream/Sunshine) - game streaming, host
-- ❌ [mooonlight-qt](https://github.com/moonlight-stream/moonlight-qt) + [moonlight-ios](https://github.com/moonlight-stream/moonlight-ios) - game streaming, client
+- ❌ [moonlight-qt](https://github.com/moonlight-stream/moonlight-qt) + [moonlight-ios](https://github.com/moonlight-stream/moonlight-ios) - game streaming, client
 - ❌ [forgejo](https://forgejo.org/releases/) - git repos
 - ✅ [FreshRSS](https://github.com/FreshRSS/FreshRSS#installation) - rss aggregator
 - :construction: [obsidian-livesync](https://github.com/vrtmrz/obsidian-livesync) - obsidian sync community

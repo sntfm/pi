@@ -2,6 +2,7 @@
 #   https://<pi>.<tailnet>.ts.net:8001 -> :8001 linkwarden
 #   https://<pi>.<tailnet>.ts.net:8002 -> :8002 pihole
 #   https://<pi>.<tailnet>.ts.net:8003 -> :8003 freshrss
+#   https://<pi>.<tailnet>.ts.net:8004 -> :8004 livesync (couchdb for obsidian-livesync)
 # New app: add a block here, the port in caddy.yaml, and in the setup.sh serve loop.
 {
 	# TLS is done by tailscale serve
@@ -19,4 +20,8 @@
 
 :8003 {
 	reverse_proxy freshrss:80
+}
+
+:8004 {
+	reverse_proxy livesync-couchdb:5984
 }

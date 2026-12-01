@@ -56,7 +56,7 @@ LAN_IP=$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src
 # tailscale serve terminates HTTPS on the MagicDNS name and forwards to caddy (localhost only).
 # Same port outside and inside: https://<name>:800N -> caddy :800N. Add new apps here and in the Caddyfile.
 sudo tailscale serve reset
-for port in 8001 8002 8003; do
+for port in 8001 8002 8003 8004; do
   sudo tailscale serve --bg --https=$port http://127.0.0.1:$port
 done
 
@@ -101,6 +101,19 @@ EOF
 fi
 deploy freshrss
 
+# obsidian-livesync (couchdb): create .env with random admin password on first run only.
+# The plugin creates the vault database itself on first connect.
+LIVESYNC_ENV=$APPDATA/livesync/.env
+mkdir -p "$APPDATA/livesync/data" "$APPDATA/livesync/etc"
+if [[ ! -f $LIVESYNC_ENV ]]; then
+  cat > "$LIVESYNC_ENV" <<EOF
+COUCHDB_USER=admin
+COUCHDB_PASSWORD=$(openssl rand -hex 16)
+EOF
+  chmod 600 "$LIVESYNC_ENV"
+fi
+deploy livesync livesync.ini
+
 # caddy last, once the apps it proxies exist
 deploy caddy Caddyfile
 
@@ -112,5 +125,7 @@ echo "            password: $(sed -n 's/^FTLCONF_webserver_api_password=//p' "$P
 echo "FreshRSS:   https://$TS_NAME:8003  (user: admin)"
 echo "            password: $(sed -n 's/^ADMIN_PASSWORD=//p' "$FRESHRSS_ENV")"
 echo "            API password: $(sed -n 's/^ADMIN_API_PASSWORD=//p' "$FRESHRSS_ENV")"
+echo "LiveSync:   https://$TS_NAME:8004  (CouchDB user: admin)"
+echo "            password: $(sed -n 's/^COUCHDB_PASSWORD=//p' "$LIVESYNC_ENV")"
 echo "DNS:       $LAN_IP (LAN), $TS_IP (tailnet)"
 echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

@@ -1,8 +1,7 @@
 #### General
 - ❌ [vaultwarden](https://github.com/dani-garcia/vaultwarden) - bitwarden server
 - ❌ [Plane](https://developers.plane.so/self-hosting/overview#deployment-methods) - project management
-- ❌ [any-sunc-bundle](https://github.com/grishy/any-sync-bundle) - anytype community 
-- ❌ [any-sync](https://github.com/anyproto/any-sync-dockercompose) - anytype official
+- ❌ [any-sunc-bundle](https://github.com/grishy/any-sync-bundle) / [any-sync](https://github.com/anyproto/any-sync-dockercompose) - anytype sync community/official 
 - ✅ [linkwarden](https://github.com/linkwarden/linkwarden) + [floccus](https://floccus.org/) - bookmarks, sync firefox tabs with linkwarden
 - ❌ [Sunshine](https://github.com/SunshineStream/Sunshine) - game streaming, host
 - ❌ [moonlight-qt](https://github.com/moonlight-stream/moonlight-qt) + [moonlight-ios](https://github.com/moonlight-stream/moonlight-ios) - game streaming, client

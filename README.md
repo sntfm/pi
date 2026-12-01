@@ -24,7 +24,7 @@
 - ❌ [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) - cloudflare bypass for prowlarr
 - ❌ [maintainerr](https://github.com/maintainerr/maintainerr) - library janitor
 - ❌ [immich](https://github.com/immich-app/immich) - photo
-- ❌ [audiobookshelf](https://github.com/advplyr/audiobookshelf) - audiobooks
+- ❌ [audiobookshelf](https://github.com/advplyr/audiobookshelf) + [soundleaf](https://soundleafapp.com/) - audiobooks
 
 #### Network & DNS
 - ✅ [pi-hole](https://pi-hole.net/) - ad blocker, dns filtering

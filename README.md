@@ -12,7 +12,7 @@
 - ❌ [yarr](https://github.com/nkanaev/yarr) - tiny rss agreggator
 - ❌ [rss-bridge](https://github.com/RSS-Bridge/rss-bridge) / [RSSHub](https://github.com/DIYgod/RSSHub) - convert media source to rss
 - ❌ [Homepage](https://gethomepage.dev/)
-- ❌ [MinIO](https://docs.min.io/aistor/installation/linux/install/deploy-aistor-on-ubuntu-server/) - object storage (s3)
+- ❌ [garage](https://git.deuxfleurs.fr/Deuxfleurs/garage)) / [seaweedfs]([https://github.com/seaweedfs/seaweedfs]) - object storage (s3)
 
 #### Media
 - ❌ [lidarr](https://github.com/Lidarr/Lidarr) - music

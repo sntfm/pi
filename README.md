@@ -15,7 +15,7 @@
 
 #### Media
 - ❌ [lidarr](https://github.com/Lidarr/Lidarr) + [navidrome](https://github.com/navidrome/navidrome) - music
-- ❌ [radarr](https://github.com/Radarr/Radarr) - movies
+- ❌ [radarr](https://github.com/Radarr/Radarr) + :construction: [Plex Media Server](https://www.plex.tv/media-server-downloads/?cat=other&plat=docker) / [Jellyfin](https://jellyfin.org/downloads/docker) - movies
 - ❌ [sonarr](https://github.com/Sonarr/Sonarr) - tv shows
 - ❌ [bazarr](https://github.com/morpheus65535/bazarr) - subtitles
 - ❌ [LazyLibrarian](https://gitlab.com/LazyLibrarian/LazyLibrarian) + [CWA](https://github.com/crocodilestick/Calibre-Web-Automated) + [readest](https://github.com/readest/readest) - books
@@ -23,7 +23,6 @@
 - ❌ [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) - cloudflare bypass for prowlarr
 - ❌ [maintainerr](https://github.com/maintainerr/maintainerr) - library janitor
 - ❌ [immich](https://github.com/immich-app/immich) - photo
-- :construction: [Plex Media Server](https://www.plex.tv/media-server-downloads/?cat=other&plat=docker)
 - ❌ [audiobookshelf](https://github.com/advplyr/audiobookshelf) - audiobooks
 
 #### Network & DNS

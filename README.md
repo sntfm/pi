@@ -18,7 +18,7 @@
 - ❌ [radarr](https://github.com/Radarr/Radarr) - movies
 - ❌ [sonarr](https://github.com/Sonarr/Sonarr) - tv shows
 - ❌ [bazarr](https://github.com/morpheus65535/bazarr) - subtitles
-- ❌ [LazyLibrarian](https://gitlab.com/LazyLibrarian/LazyLibrarian) / [CWA](https://github.com/crocodilestick/Calibre-Web-Automated) - books
+- ❌ [LazyLibrarian](https://gitlab.com/LazyLibrarian/LazyLibrarian) / [CWA](https://github.com/crocodilestick/Calibre-Web-Automated) / [readest](https://github.com/readest/readest) - books
 - ❌ [prowlarr](https://github.com/Prowlarr/Prowlarr) - indexer
 - ❌ [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) - cloudflare bypass for prowlarr
 - ❌ [maintainerr](https://github.com/maintainerr/maintainerr) - library janitor

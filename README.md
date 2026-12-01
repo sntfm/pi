@@ -32,6 +32,7 @@
 - ❌ [pangolin](https://github.com/fosrl/pangolin) - expose services to the web
 - ❌ [headscale](https://github.com/juanfont/headscale) - tailscale server
 - ❌ [NetBird](https://github.com/netbirdio/netbird) - tailscale alternative
+- ❌ [Pocket ID](https://github.com/pocket-id/pocket-id) / [Authelia](https://github.com/authelia/authelia) - SSO and 2FA for apps,  Pocket ID can also serve as NetBird's identity provider.
 
 #### Misc
 - :construction: [Awesome-Selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted)

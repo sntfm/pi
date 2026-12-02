@@ -15,7 +15,7 @@
 - ❌ [qBittorrent](https://github.com/qbittorrent/qBittorrent) / [transmission](https://github.com/transmission/transmission) - bittorrent client
 
 #### Media
-- ❌ [lidarr](https://github.com/Lidarr/Lidarr) + [navidrome](https://github.com/navidrome/navidrome) - music
+- ❌ [lidarr](https://github.com/Lidarr/Lidarr) + [navidrome](https://github.com/navidrome/navidrome) + [amperfy](https://github.com/BLeeEZ/amperfy) - music
 - ❌ [radarr](https://github.com/Radarr/Radarr) + :construction: [Plex Media Server](https://www.plex.tv/media-server-downloads/?cat=other&plat=docker) / [Jellyfin](https://jellyfin.org/downloads/docker) - movies
 - ❌ [sonarr](https://github.com/Sonarr/Sonarr) - tv shows
 - ❌ [bazarr](https://github.com/morpheus65535/bazarr) - subtitles

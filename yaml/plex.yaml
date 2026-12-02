@@ -1,0 +1,26 @@
+# Plex Media Server. More info at https://docs.linuxserver.io/images/docker-plex/
+# Unlike the other apps it is NOT behind caddy: Plex clients (PS5, TV, phone apps)
+# connect straight to <server-ip>:32400, and find the server on the LAN with
+# GDM/DLNA multicast, so it uses the host network. Web UI: http://<LAN_IP>:32400/web
+services:
+  plex:
+    container_name: plex
+    image: lscr.io/linuxserver/plex:latest
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      # rootless podman: container root is the host user, so files under
+      # ./config and the media dir stay owned by you
+      PUID: '0'
+      PGID: '0'
+      TZ: 'Europe/London'
+      VERSION: docker
+      # optional, from https://plex.tv/claim (valid 4 minutes); only used on first start.
+      # Without it, open the web UI from a device on the LAN to claim the server.
+      PLEX_CLAIM: ${PLEX_CLAIM:-}
+    volumes:
+      - ./config:/config:Z
+      - ./transcode:/transcode:Z
+      # media lives outside AppData; read-only, Plex only needs to read it.
+      # No :Z, so a big media dir is never relabeled.
+      - ${HOME}/Media:/media:ro

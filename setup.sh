@@ -114,6 +114,12 @@ EOF
 fi
 deploy livesync livesync.ini
 
+# plex: host network, not behind caddy (clients connect to :32400 directly).
+# Media goes in ~/Media (movies/, tv/, ...). Optional first-start claim:
+#   PLEX_CLAIM=claim-xxxx ./setup.sh   (token from https://plex.tv/claim)
+mkdir -p "$APPDATA/plex/config" "$APPDATA/plex/transcode" "$HOME/Media/movies" "$HOME/Media/tv"
+deploy plex
+
 # caddy last, once the apps it proxies exist
 deploy caddy Caddyfile
 
@@ -127,5 +133,6 @@ echo "            password: $(sed -n 's/^ADMIN_PASSWORD=//p' "$FRESHRSS_ENV")"
 echo "            API password: $(sed -n 's/^ADMIN_API_PASSWORD=//p' "$FRESHRSS_ENV")"
 echo "LiveSync:   https://$TS_NAME:8004  (CouchDB user: admin)"
 echo "            password: $(sed -n 's/^COUCHDB_PASSWORD=//p' "$LIVESYNC_ENV")"
+echo "Plex:       http://$LAN_IP:32400/web  (claim it from a LAN device; media in ~/Media)"
 echo "DNS:       $LAN_IP (LAN), $TS_IP (tailnet)"
 echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

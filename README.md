@@ -12,7 +12,8 @@
 - ❌ [rss-bridge](https://github.com/RSS-Bridge/rss-bridge) / [RSSHub](https://github.com/DIYgod/RSSHub) - convert media source to rss
 - ❌ [Homepage](https://gethomepage.dev/)
 - ❌ [garage](https://git.deuxfleurs.fr/Deuxfleurs/garage) / [seaweedfs](https://github.com/seaweedfs/seaweedfs) - object storage (s3)
-- ❌ [qBittorrent](https://github.com/qbittorrent/qBittorrent) / [transmission](https://github.com/transmission/transmission) - bittorrent client
+- ✅ [qBittorrent](https://github.com/qbittorrent/qBittorrent) / [transmission](https://github.com/transmission/transmission) - bittorrent client
+- ✅ [code-server](https://github.com/coder/code-server) - VS Code in the browser
 
 #### Media
 - ❌ [lidarr](https://github.com/Lidarr/Lidarr) + [navidrome](https://github.com/navidrome/navidrome) + [amperfy](https://github.com/BLeeEZ/amperfy) - music

@@ -56,7 +56,7 @@ LAN_IP=$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src
 # tailscale serve terminates HTTPS on the MagicDNS name and forwards to caddy (localhost only).
 # Same port outside and inside: https://<name>:800N -> caddy :800N. Add new apps here and in the Caddyfile.
 sudo tailscale serve reset
-for port in 8001 8002 8003 8004; do
+for port in 8001 8002 8003 8004 8005 8006; do
   sudo tailscale serve --bg --https=$port http://127.0.0.1:$port
 done
 
@@ -120,6 +120,21 @@ deploy livesync livesync.ini
 mkdir -p "$APPDATA/plex/config" "$APPDATA/plex/transcode" "$HOME/Media/movies" "$HOME/Media/tv"
 deploy plex
 
+# qbittorrent: web UI behind caddy, downloads in ~/Media/downloads (visible to Plex).
+# User is admin; a temporary password is printed in its log on first start,
+# change it in the web UI (Tools > Options > Web UI).
+mkdir -p "$APPDATA/qbittorrent/config" "$HOME/Media/downloads"
+deploy qbittorrent
+
+# code-server: create .env with random login password on first run only
+CODE_ENV=$APPDATA/code-server/.env
+mkdir -p "$APPDATA/code-server/config"
+if [[ ! -f $CODE_ENV ]]; then
+  echo "PASSWORD=$(openssl rand -hex 16)" > "$CODE_ENV"
+  chmod 600 "$CODE_ENV"
+fi
+deploy code-server
+
 # caddy last, once the apps it proxies exist
 deploy caddy Caddyfile
 
@@ -134,5 +149,9 @@ echo "            API password: $(sed -n 's/^ADMIN_API_PASSWORD=//p' "$FRESHRSS_
 echo "LiveSync:   https://$TS_NAME:8004  (CouchDB user: admin)"
 echo "            password: $(sed -n 's/^COUCHDB_PASSWORD=//p' "$LIVESYNC_ENV")"
 echo "Plex:       http://$LAN_IP:32400/web  (claim it from a LAN device; media in ~/Media)"
+echo "qBittorrent: https://$TS_NAME:8005  (user: admin)"
+echo "            first-start password: podman logs qbittorrent 2>&1 | grep -i password"
+echo "code-server: https://$TS_NAME:8006"
+echo "            password: $(sed -n 's/^PASSWORD=//p' "$CODE_ENV")"
 echo "DNS:       $LAN_IP (LAN), $TS_IP (tailnet)"
 echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

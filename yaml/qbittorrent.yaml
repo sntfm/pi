@@ -1,5 +1,7 @@
 # qBittorrent. More info at https://docs.linuxserver.io/images/docker-qbittorrent/
-# Web UI joins "proxy" (reachable by caddy as qbittorrent:8080); not published.
+# Web UI joins "proxy" (reachable by caddy as qbittorrent:8005); not published.
+# It listens on 8005, the same port as the public URL: qBittorrent rejects requests
+# (401 Unauthorized) whose Host header port differs from the port it listens on.
 # The torrent port is not HTTP, so it is published directly (forward it on the router
 # for incoming peers). Downloads land in ~/Media/downloads, which Plex also sees.
 services:
@@ -14,7 +16,7 @@ services:
       PUID: '0'
       PGID: '0'
       TZ: 'Europe/London'
-      WEBUI_PORT: '8080'
+      WEBUI_PORT: '8005'
       TORRENTING_PORT: '6881'
     ports:
       - "6881:6881/tcp"

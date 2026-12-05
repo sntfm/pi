@@ -29,7 +29,7 @@
 }
 
 :8005 {
-	reverse_proxy qbittorrent:8080
+	reverse_proxy qbittorrent:8005
 }
 
 :8006 {

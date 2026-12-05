@@ -123,7 +123,34 @@ deploy plex
 # qbittorrent: web UI behind caddy, downloads in ~/Media/downloads (visible to Plex).
 # User is admin; a temporary password is printed in its log on first start,
 # change it in the web UI (Tools > Options > Web UI).
-mkdir -p "$APPDATA/qbittorrent/config" "$HOME/Media/downloads"
+# Its CSRF and host header checks reject requests coming through tailscale serve + caddy,
+# so they are turned off; the login stays. qBittorrent rewrites its config on exit,
+# so it is stopped before editing.
+QBT_CONF=$APPDATA/qbittorrent/config/qBittorrent/qBittorrent.conf
+mkdir -p "$(dirname "$QBT_CONF")" "$HOME/Media/downloads"
+podman stop qbittorrent >/dev/null 2>&1 || true
+if [[ ! -f $QBT_CONF ]]; then
+  # first run: the image only writes its defaults when the file is missing, so include them
+  cat > "$QBT_CONF" <<'CONF'
+[BitTorrent]
+Session\DefaultSavePath=/downloads/
+Session\Port=6881
+Session\TempPath=/downloads/incomplete/
+
+[LegalNotice]
+Accepted=true
+
+[Preferences]
+Downloads\SavePath=/downloads/
+Downloads\TempPath=/downloads/incomplete/
+WebUI\Address=*
+WebUI\ServerDomains=*
+CONF
+fi
+grep -q '^\[Preferences\]' "$QBT_CONF" || printf '\n[Preferences]\n' >> "$QBT_CONF"
+grep -vF -e 'WebUI\CSRFProtection=' -e 'WebUI\HostHeaderValidation=' "$QBT_CONF" |
+  awk '{print} /^\[Preferences\]$/ {print "WebUI\\CSRFProtection=false"; print "WebUI\\HostHeaderValidation=false"}' \
+    > "$QBT_CONF.tmp" && mv "$QBT_CONF.tmp" "$QBT_CONF"
 deploy qbittorrent
 
 # code-server: create .env with random login password on first run only

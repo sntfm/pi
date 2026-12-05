@@ -1,6 +1,8 @@
 # VS Code in the browser. More info at https://docs.linuxserver.io/images/docker-code-server/
 # code-server joins "proxy" (reachable by caddy as code-server:8443); no published ports.
-# Extensions, settings and the default workspace live in ./config.
+# Extensions and settings live in ./config. Your home dir is mounted at the same path,
+# so this repo, ~/AppData and ~/Media can be edited from it (files owned by other
+# containers' users, e.g. postgres data, stay read-only).
 services:
   code-server:
     container_name: code-server
@@ -15,9 +17,11 @@ services:
       PUID: '0'
       PGID: '0'
       TZ: 'Europe/London'
-      DEFAULT_WORKSPACE: /config/workspace
+      DEFAULT_WORKSPACE: ${HOME}
     volumes:
       - ./config:/config:Z
+      # No :Z, so the home dir is never relabeled.
+      - ${HOME}:${HOME}
 
 networks:
   proxy:

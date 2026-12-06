@@ -35,6 +35,11 @@ printf 'net.ipv4.ip_unprivileged_port_start=53\nnet.ipv4.ip_nonlocal_bind=1\n' |
   sudo tee /etc/sysctl.d/99-podman-ports.conf
 sudo sysctl --system
 
+# inotify watches for Plex's automatic library scan (one watch per media folder)
+printf 'fs.inotify.max_user_watches=524288\nfs.inotify.max_user_instances=512\n' |
+  sudo tee /etc/sysctl.d/99-inotify.conf
+sudo sysctl -p /etc/sysctl.d/99-inotify.conf
+
 # tailscale
 command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh
 
@@ -119,6 +124,22 @@ deploy livesync livesync.ini
 #   PLEX_CLAIM=claim-xxxx ./setup.sh   (token from https://plex.tv/claim)
 mkdir -p "$APPDATA/plex/config" "$APPDATA/plex/transcode" "$HOME/Media/movies" "$HOME/Media/tv"
 deploy plex
+
+# plex: rescan libraries by itself when files appear in ~/Media (inotify), instead of
+# waiting for "Scan Library Files" in a client app. Partial scan = only the changed folder.
+# Hourly scheduled scan as a fallback for changes inotify misses.
+# Needs the server claimed (token in Preferences.xml); re-run setup.sh after claiming.
+PLEX_PREFS="$APPDATA/plex/config/Library/Application Support/Plex Media Server/Preferences.xml"
+for _ in $(seq 30); do curl -fs http://127.0.0.1:32400/identity >/dev/null && break; sleep 2; done
+PLEX_TOKEN=$(sed -n 's/.*PlexOnlineToken="\([^"]*\)".*/\1/p' "$PLEX_PREFS" 2>/dev/null || true)
+if [[ -n $PLEX_TOKEN ]]; then
+  curl -fsS -X PUT -H "X-Plex-Token: $PLEX_TOKEN" "http://127.0.0.1:32400/:/prefs?\
+FSEventLibraryUpdatesEnabled=1&FSEventLibraryPartialScanEnabled=1&\
+ScheduledLibraryUpdatesEnabled=1&ScheduledLibraryUpdateInterval=3600" &&
+    echo "plex: automatic library scan enabled"
+else
+  echo "plex: not claimed yet; claim it, then re-run setup.sh to enable automatic library scan"
+fi
 
 # qbittorrent: web UI behind caddy, downloads in ~/Media/downloads (visible to Plex).
 # User is admin; a temporary password is printed in its log on first start,

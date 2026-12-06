@@ -14,6 +14,7 @@
 - ❌ [garage](https://git.deuxfleurs.fr/Deuxfleurs/garage) / [seaweedfs](https://github.com/seaweedfs/seaweedfs) - object storage (s3)
 - ✅ [qBittorrent](https://github.com/qbittorrent/qBittorrent) / [transmission](https://github.com/transmission/transmission) - bittorrent client
 - ✅ [code-server](https://github.com/coder/code-server) - VS Code in the browser
+- ✅ [Apache Guacamole](https://guacamole.apache.org/) - remote desktop gateway (SSH/RDP/VNC in the browser)
 
 #### Media
 - ❌ [lidarr](https://github.com/Lidarr/Lidarr) + [navidrome](https://github.com/navidrome/navidrome) + [amperfy](https://github.com/BLeeEZ/amperfy) - music

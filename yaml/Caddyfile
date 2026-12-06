@@ -5,6 +5,7 @@
 #   https://<pi>.<tailnet>.ts.net:8004 -> :8004 livesync (couchdb for obsidian-livesync)
 #   https://<pi>.<tailnet>.ts.net:8005 -> :8005 qbittorrent
 #   https://<pi>.<tailnet>.ts.net:8006 -> :8006 code-server
+#   https://<pi>.<tailnet>.ts.net:8007 -> :8007 guacamole
 # New app: add a block here, the port in caddy.yaml, and in the setup.sh serve loop.
 {
 	# TLS is done by tailscale serve
@@ -34,4 +35,8 @@
 
 :8006 {
 	reverse_proxy code-server:8443
+}
+
+:8007 {
+	reverse_proxy guacamole:8080
 }

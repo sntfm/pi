@@ -61,7 +61,7 @@ LAN_IP=$(ip -4 route get 1.1.1.1 | awk '{for (i = 1; i < NF; i++) if ($i == "src
 # tailscale serve terminates HTTPS on the MagicDNS name and forwards to caddy (localhost only).
 # Same port outside and inside: https://<name>:800N -> caddy :800N. Add new apps here and in the Caddyfile.
 sudo tailscale serve reset
-for port in 8001 8002 8003 8004 8005 8006; do
+for port in 8001 8002 8003 8004 8005 8006 8007; do
   sudo tailscale serve --bg --https=$port http://127.0.0.1:$port
 done
 
@@ -156,6 +156,21 @@ if [[ ! -f $CODE_ENV ]]; then
 fi
 deploy code-server
 
+# guacamole: .env with random DB password and the DB schema, both on first run only.
+# Postgres loads initdb.sql only when its data dir is empty.
+GUAC_DIR=$APPDATA/guacamole
+mkdir -p "$GUAC_DIR"
+if [[ ! -f $GUAC_DIR/.env ]]; then
+  echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > "$GUAC_DIR/.env"
+  chmod 600 "$GUAC_DIR/.env"
+fi
+if [[ ! -s $GUAC_DIR/initdb.sql ]]; then
+  podman run --rm docker.io/guacamole/guacamole:1.6.0 \
+    /opt/guacamole/bin/initdb.sh --postgresql > "$GUAC_DIR/initdb.sql.tmp"
+  mv "$GUAC_DIR/initdb.sql.tmp" "$GUAC_DIR/initdb.sql"
+fi
+deploy guacamole
+
 # caddy last, once the apps it proxies exist
 deploy caddy Caddyfile
 
@@ -174,5 +189,6 @@ echo "qBittorrent: https://$TS_NAME:8005  (user: admin)"
 echo "            first-start password: podman logs qbittorrent 2>&1 | grep -i password"
 echo "code-server: https://$TS_NAME:8006"
 echo "            password: $(sed -n 's/^PASSWORD=//p' "$CODE_ENV")"
+echo "Guacamole: https://$TS_NAME:8007  (first login: guacadmin / guacadmin, change it!)"
 echo "DNS:       $LAN_IP (LAN), $TS_IP (tailnet)"
 echo "Logs: cd $APPDATA/<app> && podman-compose -f <app>.yaml logs -f"

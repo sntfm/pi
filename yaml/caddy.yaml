@@ -16,6 +16,7 @@ services:
       - "127.0.0.1:8004:8004"   # livesync (couchdb)
       - "127.0.0.1:8005:8005"   # qbittorrent
       - "127.0.0.1:8006:8006"   # code-server
+      - "127.0.0.1:8007:8007"   # guacamole
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:Z,ro
       - ./data:/data:Z

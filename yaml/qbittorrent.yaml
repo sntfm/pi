@@ -17,10 +17,10 @@ services:
       PGID: '0'
       TZ: 'Europe/London'
       WEBUI_PORT: '8005'
-      TORRENTING_PORT: '6881'
+      TORRENTING_PORT: '52871'  # random high port: 6881 is the classic BitTorrent port, often throttled
     ports:
-      - "6881:6881/tcp"
-      - "6881:6881/udp"
+      - "52871:52871/tcp"
+      - "52871:52871/udp"
     volumes:
       - ./config:/config:Z
       # No :Z, so a big media dir is never relabeled.

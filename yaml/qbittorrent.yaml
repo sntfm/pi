@@ -8,7 +8,7 @@ services:
   qbittorrent:
     container_name: qbittorrent
     image: lscr.io/linuxserver/qbittorrent:latest
-    restart: unless-stopped
+    restart: always
     networks:
       - proxy
     environment:

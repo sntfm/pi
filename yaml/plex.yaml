@@ -6,7 +6,7 @@ services:
   plex:
     container_name: plex
     image: lscr.io/linuxserver/plex:latest
-    restart: unless-stopped
+    restart: always
     network_mode: host
     environment:
       # rootless podman: container root is the host user, so files under

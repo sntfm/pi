@@ -42,7 +42,7 @@ services:
       - SYS_TIME
       # Optional, if Pi-hole should get some more processing time
       - SYS_NICE
-    restart: unless-stopped
+    restart: always
 
 networks:
   proxy:

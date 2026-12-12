@@ -26,7 +26,18 @@ sudo apt-get install -y curl nano tmux openssl git jq podman podman-compose neta
 # keep your containers running after you log out
 sudo loginctl enable-linger "$USER"
 
-# start containers with a restart policy again on boot
+# start containers with a restart policy again on boot, but only once the host has a
+# default route. The user unit's After=network-online.target is the *user* manager's
+# target, which doesn't wait for wifi: containers came up before wlan0, and pasta
+# (rootless networking) copied a route-less host, so every bridge-network container
+# had no internet until all were restarted (qBittorrent stalled, no DNS).
+mkdir -p ~/.config/systemd/user/podman-restart.service.d
+cat > ~/.config/systemd/user/podman-restart.service.d/wait-network.conf <<'EOF'
+[Service]
+ExecStartPre=/bin/sh -c 'for i in $(seq 120); do ip -4 route show default | grep -q . && exit 0; sleep 1; done; exit 0'
+TimeoutStartSec=infinity
+EOF
+systemctl --user daemon-reload
 systemctl --user enable --now podman-restart.service
 
 # allow rootless podman to bind dns (53) for pi-hole, and to bind the tailscale/LAN IP

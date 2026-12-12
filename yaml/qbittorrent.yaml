@@ -2,7 +2,7 @@
 # Web UI joins "proxy" (reachable by caddy as qbittorrent:8005); not published.
 # It listens on 8005, the same port as the public URL: qBittorrent rejects requests
 # (401 Unauthorized) whose Host header port differs from the port it listens on.
-# The torrent port is not HTTP, so it is published directly (forward it on the router
+# The torrent port (TCP only, see below) is published directly (forward it on the router
 # for incoming peers). Downloads land in ~/Media/downloads, which Plex also sees.
 services:
   qbittorrent:
@@ -20,7 +20,9 @@ services:
       TORRENTING_PORT: '52871'  # random high port: 6881 is the classic BitTorrent port, often throttled
     ports:
       - "52871:52871/tcp"
-      - "52871:52871/udp"
+      # NOT the UDP port: qBittorrent sends all UDP (tracker announces, DHT, uTP) from its
+      # listen port, and in rootless podman replies to UDP sent from a published port never
+      # come back. Publishing it broke peer discovery for every torrent without HTTP trackers.
     volumes:
       - ./config:/config:Z
       # No :Z, so a big media dir is never relabeled.
